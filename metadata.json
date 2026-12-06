@@ -1,0 +1,8 @@
+{
+  "name": "Remix Website Portal Informasi Puskesmas Pangala",
+  "description": "Website resmi profil, jadwal pelayanan, edukasi kesehatan, dan publikasi kegiatan Puskesmas Pangala dengan perlindungan privasi pasien dan portal admin petugas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

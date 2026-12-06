@@ -1,0 +1,560 @@
+{
+  "config": {
+    "name": "Puskesmas Ranteuma",
+    "tagline": "Pelayanan Kesehatan Primer Terpadu, Humanis, dan Mengutamakan Privasi Masyarakat",
+    "district": "Kecamatan Buntu Pepasan, Kabupaten Toraja Utara",
+    "address": "Jl. Poros Ranteuma, Lembang Ranteuma, Kec. Buntu Pepasan, Kab. Toraja Utara",
+    "phone": "(0423) 210-118",
+    "emergencyPhone": "119 / (0423) 210-119 (UGD 24 Jam)",
+    "email": "info@puskesmasranteuma.id",
+    "operatingHoursSummary": "Poli Rawat Jalan: Senin–Sabtu 08:00–13:00 WITA · UGD & PONED: 24 Jam",
+    "pemdaName": "Pemerintah Kabupaten Toraja Utara",
+    "pemdaLogoUrl": "",
+    "logoUrl": "/assets/aistudio/Gemini_Generated_Image_70681f70681f7068__1__484c0186.jpg",
+    "suggestionBoxImageUrl": "/src/assets/images/kotak_saran_puskesmas_1795692839830.jpg",
+    "vision": "Terwujudnya Masyarakat Wilayah Kerja Puskesmas Ranteuma yang Sehat, Mandiri, dan Berkeadilan melalui Pelayanan Kesehatan Primer Bermutu.",
+    "missions": [
+      "Menyelenggarakan pelayanan kesehatan tingkat pertama berbasis Integrasi Layanan Primer (ILP) yang bermutu, merata, dan terjangkau.",
+      "Mendorong kemandirian keluarga dan masyarakat dalam penerapan Perilaku Hidup Bersih dan Sehat (PHBS).",
+      "Memperkuat jaringan layanan Pustu, Poskesdes, dan Posyandu serta kemitraan lintas sektor di wilayah kerja.",
+      "Menerapkan tata kelola administrasi yang transparan, responsif melalui Kotak Saran, dan menjaga penuh privasi data pasien."
+    ],
+    "motto": "Cepat, Ramah, Bermutu, dan Menjaga Kerahasiaan Pasien",
+    "primaryColor": "#0D9488",
+    "accentColor": "#0B1F33",
+    "surfaceTheme": "clean-alabaster",
+    "announcement": {
+      "enabled": true,
+      "title": "Pelayanan Posyandu ILP & Imunisasi Rutin Bulan Ini",
+      "text": "Posyandu Integrasi Layanan Primer (ILP) melayani seluruh siklus hidup di 14 posyandu wilayah kerja Ranteuma. Pengunjung diimbau membawa Buku KIA tanpa membagikan dokumen identitas pribadi di ruang publik.",
+      "linkLabel": "Lihat Jadwal Poli",
+      "linkTarget": "#jadwal"
+    },
+    "sections": [
+      {
+        "id": "announcement",
+        "label": "Banner Pengumuman Publik",
+        "visible": true
+      },
+      {
+        "id": "visimisi",
+        "label": "Spanduk Visi, Misi & Motto Puskesmas",
+        "visible": true
+      },
+      {
+        "id": "profil",
+        "label": "Profil, Klaster ILP & Jaringan Wilayah",
+        "visible": true
+      },
+      {
+        "id": "pimpinan",
+        "label": "Jajaran Pimpinan (Bupati hingga Kepala Puskesmas)",
+        "visible": true
+      },
+      {
+        "id": "jadwal",
+        "label": "Jadwal Pelayanan Klaster & Poli",
+        "visible": true
+      },
+      {
+        "id": "kegiatan",
+        "label": "Berita & Dokumentasi Kegiatan",
+        "visible": true
+      },
+      {
+        "id": "edukasi",
+        "label": "Edukasi Kesehatan Masyarakat",
+        "visible": true
+      },
+      {
+        "id": "dokumen",
+        "label": "Katalog Dokumen PTP, Modul, Artikel & Template Kerja",
+        "visible": true
+      },
+      {
+        "id": "kontak",
+        "label": "Kontak, Lokasi & Kotak Saran",
+        "visible": true
+      }
+    ],
+    "ilpClusters": [
+      {
+        "code": "Klaster 1",
+        "name": "Manajemen Puskesmas",
+        "focus": "Tata kelola administrasi, mutu pelayanan, sistem informasi kesehatan, dan pemberdayaan masyarakat."
+      },
+      {
+        "code": "Klaster 2",
+        "name": "Ibu, Anak & Remaja",
+        "focus": "Pemeriksaan kehamilan terpadu, persalinan aman, imunisasi rutin, pemantauan tumbuh kembang balita, dan UKS remaja."
+      },
+      {
+        "code": "Klaster 3",
+        "name": "Usia Dewasa & Lansia",
+        "focus": "Deteksi dini Penyakit Tidak Menular (hipertensi, diabetes), skrining berkala usia produktif, dan posyandu lansia."
+      },
+      {
+        "code": "Klaster 4",
+        "name": "Penanggulangan Penyakit Menular",
+        "focus": "Surveilans epidemiologi, pencegahan TB dan DBD, sanitasi lingkungan, serta respon cepat kejadian luar biasa."
+      },
+      {
+        "code": "Lintas Klaster",
+        "name": "Kegawatdaruratan & Penunjang",
+        "focus": "Layanan UGD 24 jam, laboratorium dasar, pelayanan kefarmasian, dan pemeriksaan kesehatan gigi & mulut."
+      }
+    ],
+    "networkUnits": [
+      {
+        "type": "Puskesmas Pembantu (Pustu)",
+        "count": 3,
+        "details": "Pustu Wilayah Binaan I, II, dan III Puskesmas Ranteuma untuk mendekatkan layanan dasar ke lembang/kelurahan."
+      },
+      {
+        "type": "Poskesdes Aktif",
+        "count": 4,
+        "details": "Tersebar di wilayah binaan untuk layanan bidan desa, konsultasi ibu hamil, dan pertolongan pertama."
+      },
+      {
+        "type": "Posyandu Siklus Hidup",
+        "count": 14,
+        "details": "Melayani bayi, balita, ibu hamil, usia produktif, hingga lansia secara terjadwal setiap bulan."
+      }
+    ],
+    "paymentAccounts": {
+      "puskesmas": {
+        "enabled": true,
+        "label": "Rekening Resmi Puskesmas",
+        "bankName": "Bank Sulselbar (Bendahara Penerimaan)",
+        "accountNumber": "060-001-000012345-6",
+        "accountHolder": "Bendahara Penerimaan UPTD Puskesmas Ranteuma",
+        "instructions": "Cantumkan Kode Pesanan pada berita transfer, lalu unggah bukti transfer agar petugas dapat membuka akses unduhan dokumen."
+      },
+      "admin": {
+        "enabled": true,
+        "label": "Rekening Admin Pengelola",
+        "bankName": "Bank BRI",
+        "accountNumber": "0098-01-004567-53-2",
+        "accountHolder": "Admin Pengelola Katalog Puskesmas Ranteuma",
+        "instructions": "Alternatif pembayaran langsung ke rekening Admin Pengelola. Setelah transfer, unggah bukti transfer pada halaman pesanan."
+      }
+    },
+    "layoutModel": "modern-berwarna",
+    "headingStyle": "jakarta-modern",
+    "facilityLocation": {
+      "latitude": null,
+      "longitude": null,
+      "zoom": 16,
+      "landmarkNote": ""
+    }
+  },
+  "schedules": [
+    {
+      "id": "sch-umum",
+      "poliName": "Poli Umum & Usia Produktif",
+      "cluster": "Klaster 3",
+      "days": "Senin – Sabtu",
+      "hours": "08:00 – 13:00 WITA",
+      "location": "Gedung Utama Lt. 1, Ruang 02",
+      "status": "Buka",
+      "notes": "Pendaftaran loket dibuka mulai pukul 07:30 WITA. Bawa kartu identitas resmi saat mendaftar di loket."
+    },
+    {
+      "id": "sch-kia",
+      "poliName": "Poli KIA, KB & Imunisasi",
+      "cluster": "Klaster 2",
+      "days": "Senin – Kamis",
+      "hours": "08:00 – 12:30 WITA",
+      "location": "Sayap Selatan, Ruang KIA/Imunisasi",
+      "status": "Buka",
+      "notes": "Pelayanan imunisasi bayi & baduta dilaksanakan khusus Selasa dan Kamis untuk menjaga rantai dingin vaksin."
+    },
+    {
+      "id": "sch-gizi",
+      "poliName": "Konseling Gizi & Laktasi",
+      "cluster": "Klaster 2",
+      "days": "Selasa & Kamis",
+      "hours": "08:30 – 12:00 WITA",
+      "location": "Ruang Konseling Terpadu",
+      "status": "Jadwal Khusus",
+      "notes": "Tersedia pendampingan menu MP-ASI lokal dan pemantauan status gizi balita."
+    },
+    {
+      "id": "sch-gigi",
+      "poliName": "Poli Kesehatan Gigi & Mulut",
+      "cluster": "Lintas Klaster",
+      "days": "Senin, Rabu, Jumat",
+      "hours": "08:00 – 12:30 WITA",
+      "location": "Gedung Utama Lt. 1, Ruang 05",
+      "status": "Buka",
+      "notes": "Pemeriksaan gigi rutin, pencabutan sederhana, dan edukasi kesehatan rongga mulut anak sekolah."
+    },
+    {
+      "id": "sch-lansia",
+      "poliName": "Poli Lansia & Skrining PTM",
+      "cluster": "Klaster 3",
+      "days": "Senin – Sabtu",
+      "hours": "08:00 – 12:30 WITA",
+      "location": "Ruang Ramah Lansia Lt. 1",
+      "status": "Buka",
+      "notes": "Akses jalur landai tanpa tangga untuk pemeriksaan tekanan darah, gula darah, dan kolesterol."
+    },
+    {
+      "id": "sch-ugd",
+      "poliName": "UGD & Persalinan PONED",
+      "cluster": "Lintas Klaster",
+      "days": "Setiap Hari",
+      "hours": "24 Jam Non-Stop",
+      "location": "Unit Gawat Darurat (Pintu Timur)",
+      "status": "Siaga 24 Jam",
+      "notes": "Siaga kegawatdaruratan medis, rujukan ambulans, dan persalinan darurat dasar."
+    }
+  ],
+  "news": [
+    {
+      "id": "news-1",
+      "title": "Optimalisasi Posyandu Integrasi Layanan Primer di Wilayah Kerja Ranteuma",
+      "category": "Posyandu",
+      "publishedDate": "2026-11-18",
+      "location": "Posyandu Binaan Wilayah Kerja Puskesmas Ranteuma",
+      "summary": "Tim Klaster 2 dan Klaster 3 melaksanakan pelayanan terpadu lintas usia meliputi penimbangan balita, edukasi gizi keluarga, dan skrining hipertensi.",
+      "content": "Puskesmas Ranteuma bersama kader kesehatan setempat menggelar kegiatan Posyandu Integrasi Layanan Primer (ILP) sebagai bagian dari penguatan layanan promotif dan preventif di tingkat lembang.\n\nSelama kegiatan berlangsung, tim tenaga kesehatan memfasilitasi lima langkah pelayanan mulai dari pendaftaran, penimbangan dan pengukuran antropometri, pencatatan Buku KIA, pelayanan kesehatan dasar, hingga penyuluhan kesehatan keluarga.\n\nSeluruh dokumentasi publikasi kegiatan ini hanya menampilkan perangkat layanan dan suasana umum tanpa mengekspos wajah peserta maupun catatan medis individu guna menjaga kerahasiaan data warga.",
+      "imageUrl": "/uploads/img-1796567252925-cda1e3cbf2fd.jpg",
+      "imageCaption": "Meja skrining tekanan darah, buku panduan KIA, dan materi penyuluhan Posyandu ILP.",
+      "privacyVerified": true
+    },
+    {
+      "id": "news-2",
+      "title": "Kesiapan Rantai Dingin Vaksin untuk Bulan Imunisasi Anak Sekolah",
+      "category": "Imunisasi",
+      "publishedDate": "2026-11-10",
+      "location": "Ruang Imunisasi Puskesmas Ranteuma",
+      "summary": "Petugas imunisasi memastikan suhu vaccine carrier tetap terjaga pada kisaran 2–8°C sebelum tim bergerak ke sekolah dasar di wilayah kerja.",
+      "content": "Untuk menjamin efektivitas dan keamanan vaksin selama pelayanan luar gedung, tim imunisasi Puskesmas Ranteuma melakukan pengecekan rutin alat pemantau suhu dan penyiapan vaccine carrier terstandar sebelum keberangkatan ke sekolah dasar binaan.\n\nSelain penyuntikan imunisasi sesuai jadwal nasional, petugas juga berkoordinasi dengan pihak sekolah untuk memberikan edukasi ringan mengenai pentingnya kekebalan kelompok serta tata cara pelaporan keluhan pasca-imunisasi kepada orang tua.",
+      "imageUrl": "/src/assets/images/kegiatan_imunisasi_1795692294112.jpg",
+      "imageCaption": "Persiapan cold-chain vaccine carrier dan perlengkapan steril sebelum kegiatan luar gedung.",
+      "privacyVerified": true
+    },
+    {
+      "id": "news-3",
+      "title": "Lokakarya Mini Lintas Sektor Penguatan Sanitasi dan Air Bersih",
+      "category": "Lintas Sektor",
+      "publishedDate": "2026-11-02",
+      "location": "Aula Puskesmas Ranteuma",
+      "summary": "Pertemuan koordinasi bersama pemerintah kecamatan, kepala lembang, dan kader untuk menyelaraskan program STBM dan pencegahan DBD.",
+      "content": "Puskesmas Ranteuma menyelenggarakan Lokakarya Mini Triwulanan bersama unsur pimpinan kecamatan, kepala lembang, tokoh masyarakat, dan perwakilan kader Posyandu.\n\nAgenda utama membahas hasil pemantauan jentik berkala, ketersediaan sarana cuci tangan di fasilitas umum, serta alur komunikasi cepat apabila ditemukan peningkatan kasus demam berdarah atau diare di wilayah kerja.",
+      "imageUrl": "/src/assets/images/hero_puskesmas_1795692293546.jpg",
+      "imageCaption": "Gedung utama Puskesmas Ranteuma dengan jalur akses ramah lansia dan disabilitas.",
+      "privacyVerified": true
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-1",
+      "title": "Panduan Gizi Seimbang Keluarga dengan Konsep Isi Piringku",
+      "topic": "Gizi",
+      "readTime": "4 menit baca",
+      "summary": "Mengatur porsi makanan pokok, lauk berprotein, sayuran, dan buah lokal agar kebutuhan nutrisi anak dan orang dewasa terpenuhi setiap hari.",
+      "keyPoints": [
+        "Isi setengah piring dengan sayuran berwarna dan buah segar lokal seperti pepaya atau pisang.",
+        "Isi seperempat piring dengan makanan pokok (nasi, jagung, atau umbi-umbian) dan seperempat lainnya dengan lauk sumber protein seperti ikan, telur, atau tempe.",
+        "Minum air putih yang cukup minimal 8 gelas per hari serta batasi konsumsi gula, garam, dan lemak berlebih."
+      ],
+      "imageUrl": "/src/assets/images/edukasi_gizi_1795692295020.jpg"
+    },
+    {
+      "id": "edu-2",
+      "title": "Enam Langkah Cuci Tangan Pakai Sabun di Waktu Kritis",
+      "topic": "PHBS",
+      "readTime": "3 menit baca",
+      "summary": "Kebiasaan sederhana mencuci tangan dengan air mengalir dan sabun selama 20 detik mampu memutus penularan diare dan infeksi saluran napas.",
+      "keyPoints": [
+        "Selalu cuci tangan sebelum menyiapkan makanan, sebelum makan, setelah dari jamban, dan setelah memegang hewan atau sampah.",
+        "Ratakan sabun di telapak tangan, punggung tangan, sela-sela jari, buku jari, ibu jari, hingga ujung kuku secara menyeluruh.",
+        "Bilas di bawah air bersih mengalir dan keringkan menggunakan tisu sekali pakai atau handuk pribadi yang bersih."
+      ],
+      "imageUrl": "/src/assets/images/edukasi_phbs_1795692294728.jpg"
+    },
+    {
+      "id": "edu-3",
+      "title": "Deteksi Dini Hipertensi dan Diabetes melalui Skrining Rutin",
+      "topic": "Penyakit Tidak Menular",
+      "readTime": "5 menit baca",
+      "summary": "Tekanan darah tinggi sering muncul tanpa keluhan awal. Pemeriksaan rutin setiap bulan di Posyandu atau Poli Klaster 3 membantu mencegah komplikasi.",
+      "keyPoints": [
+        "Warga berusia 15 tahun ke atas dianjurkan memeriksa tekanan darah dan lingkar perut minimal 1 kali setiap 6 bulan.",
+        "Terapkan pola CERDIK: Cek kesehatan berkala, Enyahkan asap rokok, Rajin aktivitas fisik 30 menit sehari, Diet seimbang, Istirahat cukup, Kelola stres.",
+        "Bila sudah mendapat terapi rutin dari dokter Puskesmas, minum obat sesuai anjuran dan kontrol ulang sebelum obat habis."
+      ],
+      "imageUrl": "/src/assets/images/kegiatan_posyandu_1795692294214.jpg"
+    }
+  ],
+  "leadership": [
+    {
+      "id": "lead-bupati",
+      "role": "Bupati Kabupaten Toraja Utara",
+      "name": "Bapak Bupati Daerah",
+      "institution": "Pemerintah Kabupaten Toraja Utara",
+      "period": "Periode Jabatan Aktif",
+      "photoUrl": "/src/assets/images/foto_bupati_1795693478618.jpg"
+    },
+    {
+      "id": "lead-wabup",
+      "role": "Wakil Bupati Kabupaten Toraja Utara",
+      "name": "Ibu Wakil Bupati Daerah",
+      "institution": "Pemerintah Kabupaten Toraja Utara",
+      "period": "Periode Jabatan Aktif",
+      "photoUrl": "/src/assets/images/foto_wakil_bupati_1795693479586.jpg"
+    },
+    {
+      "id": "lead-kadis",
+      "role": "Kepala Dinas Kesehatan Kabupaten",
+      "name": "Kepala Dinas Kesehatan",
+      "institution": "Dinas Kesehatan Kab. Toraja Utara",
+      "period": "Pembina Layanan Primer",
+      "photoUrl": "/src/assets/images/foto_kadis_kesehatan_1795693479203.jpg"
+    },
+    {
+      "id": "lead-kapus",
+      "role": "Kepala Puskesmas Ranteuma",
+      "name": "dr. Kepala Puskesmas",
+      "institution": "UPTD Puskesmas Ranteuma",
+      "period": "Penanggung Jawab Fasilitas",
+      "photoUrl": "/src/assets/images/foto_kapus_1795693481784.jpg"
+    }
+  ],
+  "inquiries": [
+    {
+      "id": "inq-1",
+      "ticketCode": "KS-2026-1101",
+      "createdAt": "2026-11-24T09:15:00.000Z",
+      "senderAlias": "Warga Ranteuma",
+      "topic": "Jadwal Layanan",
+      "satisfaction": "Puas",
+      "message": "Apakah pelayanan pemeriksaan gigi pada hari Jumat tetap buka sejak pukul 08:00 WITA?",
+      "status": "Selesai",
+      "officialResponse": "Poli Kesehatan Gigi & Mulut buka setiap Senin, Rabu, dan Jumat pukul 08:00–12:30 WITA dengan pendaftaran loket dimulai pukul 07:30 WITA.",
+      "respondedAt": "2026-11-24T11:30:00.000Z",
+      "isPublic": true
+    },
+    {
+      "id": "inq-2",
+      "ticketCode": "KS-2026-1102",
+      "createdAt": "2026-11-25T08:40:00.000Z",
+      "senderAlias": "Pengunjung Klaster 3",
+      "topic": "Kebersihan & Fasilitas",
+      "satisfaction": "Cukup",
+      "message": "Mohon penambahan papan penunjuk arah menuju Ruang Ramah Lansia dari area parkir depan.",
+      "status": "Sedang Ditindaklanjuti",
+      "officialResponse": "Terima kasih atas sarannya. Pemasangan papan petunjuk arah berukuran besar menuju jalur landai dan Ruang Ramah Lansia sedang diproses oleh tim sarana.",
+      "respondedAt": "2026-11-25T14:20:00.000Z",
+      "isPublic": true
+    }
+  ],
+  "logs": [
+    {
+      "id": "log-81b20d73",
+      "timestamp": "2026-12-06T14:28:25.843Z",
+      "actor": "admin",
+      "action": "LOGIN_BERHASIL",
+      "target": "Portal Petugas",
+      "details": "Petugas berhasil masuk ke dashboard pengelolaan."
+    },
+    {
+      "id": "log-31c8a623",
+      "timestamp": "2026-12-06T14:27:36.888Z",
+      "actor": "admin",
+      "action": "EDIT_BERITA",
+      "target": "Optimalisasi Posyandu Integrasi Layanan Primer di Wilayah Kerja Ranteuma",
+      "details": "Memperbarui publikasi Posyandu."
+    },
+    {
+      "id": "log-8ed8a7fd",
+      "timestamp": "2026-12-06T14:27:32.926Z",
+      "actor": "admin",
+      "action": "UNGGAH_GAMBAR",
+      "target": "img-1796567252925-cda1e3cbf2fd.jpg",
+      "details": "Mengunggah gambar tervalidasi (JPG, 30 KB)."
+    },
+    {
+      "id": "log-aebd2e27",
+      "timestamp": "2026-12-06T14:26:25.850Z",
+      "actor": "admin",
+      "action": "AKTIVASI_ADMIN_PERTAMA",
+      "target": "Portal Petugas",
+      "details": "Mengaktifkan 1 akun admin awal (admin)."
+    },
+    {
+      "id": "log-init",
+      "timestamp": "2026-11-26T00:00:00.000Z",
+      "actor": "sistem",
+      "action": "INISIALISASI_DATA",
+      "target": "Portal Puskesmas Ranteuma",
+      "details": "Data awal profil, klaster ILP, jadwal layanan, dan panduan edukasi dimuat."
+    }
+  ],
+  "adminAuth": {
+    "username": "admin",
+    "passwordHash": "c6ede03e5c35a0beb7244389e7afd752:0226a49df2b1986843226f0296bfec1ceae72d5c3b6fae04f06f68fc4563b128ab395e1af887a7a124220811613eda0b0f1cf5d03cd4898641c4ddb935e7dc7f",
+    "createdAt": "2026-12-06T14:26:25.850Z"
+  },
+  "notifications": [
+    {
+      "id": "notif-1796567256887-83cfc8",
+      "timestamp": "2026-12-06T14:27:36.887Z",
+      "kind": "update",
+      "category": "Berita & Kegiatan",
+      "title": "Pembaruan Berita: Optimalisasi Posyandu Integrasi Layanan Primer di Wilayah Kerja Ranteuma",
+      "message": "Posyandu · Posyandu Binaan Wilayah Kerja Puskesmas Ranteuma",
+      "targetSection": "#kegiatan"
+    },
+    {
+      "id": "notif-init-visimisi",
+      "timestamp": "2026-11-26T00:00:00.000Z",
+      "kind": "create",
+      "category": "Visi & Misi",
+      "title": "Spanduk Visi, Misi & Jajaran Pimpinan Dipublikasikan",
+      "message": "Informasi Visi, Misi, Motto pelayanan serta jajaran pimpinan daerah hingga Kepala Puskesmas telah tersedia.",
+      "targetSection": "#visimisi"
+    },
+    {
+      "id": "notif-init-jadwal",
+      "timestamp": "2026-11-25T08:00:00.000Z",
+      "kind": "update",
+      "category": "Jadwal Pelayanan",
+      "title": "Jadwal Layanan Klaster ILP Aktif",
+      "message": "Jadwal poliklinik Klaster 1–4, Lintas Klaster, serta kesiapsiagaan UGD 24 Jam telah diperbarui.",
+      "targetSection": "#jadwal"
+    }
+  ],
+  "adminNotifications": [
+    {
+      "id": "notif-1796567256887-83cfc8",
+      "timestamp": "2026-12-06T14:27:36.887Z",
+      "kind": "update",
+      "category": "Berita & Kegiatan",
+      "title": "Pembaruan Berita: Optimalisasi Posyandu Integrasi Layanan Primer di Wilayah Kerja Ranteuma",
+      "message": "Posyandu · Posyandu Binaan Wilayah Kerja Puskesmas Ranteuma",
+      "targetSection": "#kegiatan"
+    },
+    {
+      "id": "notif-init-admin",
+      "timestamp": "2026-11-26T00:00:00.000Z",
+      "kind": "create",
+      "category": "Kotak Saran",
+      "title": "Sistem Notifikasi Perubahan Aktif",
+      "message": "Setiap penambahan atau perubahan data oleh petugas maupun masukan Kotak Saran baru akan memunculkan notifikasi.",
+      "targetSection": "aspirasi"
+    }
+  ],
+  "admins": [
+    {
+      "id": "adm-251f59fe",
+      "username": "admin",
+      "fullName": "Administrator Utama",
+      "roleLabel": "Administrator Utama",
+      "passwordHash": "c6ede03e5c35a0beb7244389e7afd752:0226a49df2b1986843226f0296bfec1ceae72d5c3b6fae04f06f68fc4563b128ab395e1af887a7a124220811613eda0b0f1cf5d03cd4898641c4ddb935e7dc7f",
+      "createdAt": "2026-12-06T14:26:25.850Z",
+      "createdBy": "aktivasi-awal"
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-ptp-2026",
+      "title": "Paket Dokumen Perencanaan Tingkat Puskesmas (PTP: RUK & RPK ILP 2026)",
+      "category": "PTP (Perencanaan Tingkat Puskesmas)",
+      "accessType": "Berbayar",
+      "priceIdr": 75000,
+      "fileFormat": "PDF",
+      "fileSizeLabel": "1.4 MB",
+      "pagesOrSheets": "48 halaman",
+      "version": "Edisi 2026",
+      "summary": "Dokumen acuan lengkap penyusunan Rencana Usulan Kegiatan (RUK) dan Rencana Pelaksanaan Kegiatan (RPK) berbasis Klaster 1–4 Integrasi Layanan Primer.",
+      "highlights": [
+        "Matriks analisis situasi wilayah kerja dan pemetaan target SPM Puskesmas",
+        "Format RUK & RPK terstruktur per klaster ILP siap diadaptasi tim manajemen",
+        "Panduan penyusunan indikator mutu tanpa menampilkan data individu pasien"
+      ],
+      "coverImageUrl": "/src/assets/images/dokumen_ptp_puskesmas_1796567050479.jpg",
+      "hasAttachedFile": true,
+      "attachedFileName": "Paket-PTP-RUK-RPK-ILP-2026.pdf",
+      "storedFileName": "seed-ptp-ilp-2026.pdf",
+      "downloadCount": 24,
+      "isActive": true,
+      "createdAt": "2026-11-20T08:00:00.000Z"
+    },
+    {
+      "id": "doc-modul-kader",
+      "title": "Modul Pelatihan Kader Posyandu Siklus Hidup & 25 Keterampilan Dasar",
+      "category": "Modul & Panduan",
+      "accessType": "Berbayar",
+      "priceIdr": 45000,
+      "fileFormat": "PDF",
+      "fileSizeLabel": "2.1 MB",
+      "pagesOrSheets": "64 halaman",
+      "version": "Edisi Revisi 2026",
+      "summary": "Modul pelatihan praktis bagi bidan desa, pembina wilayah, dan kader Posyandu untuk menyelenggarakan 5 langkah pelayanan terpadu lintas usia.",
+      "highlights": [
+        "Panduan praktik penimbangan antropometri, plotting KMS, dan skrining usia produktif",
+        "Lembar balik materi penyuluhan keluarga bebas asap rokok & gizi seimbang",
+        "Checklist evaluasi kompetensi kader Posyandu tingkat desa/lembang"
+      ],
+      "coverImageUrl": "/src/assets/images/modul_kesehatan_ilp_1796567049361.jpg",
+      "hasAttachedFile": true,
+      "attachedFileName": "Modul-Kader-Posyandu-ILP-2026.pdf",
+      "storedFileName": "seed-modul-kader-ilp.pdf",
+      "downloadCount": 38,
+      "isActive": true,
+      "createdAt": "2026-11-22T09:30:00.000Z"
+    },
+    {
+      "id": "doc-template-kerja",
+      "title": "Template Kerja Penilaian Kinerja Puskesmas (PKP) & Jadwal Klaster",
+      "category": "Template Kerja",
+      "accessType": "Gratis",
+      "priceIdr": 0,
+      "fileFormat": "PDF",
+      "fileSizeLabel": "850 KB",
+      "pagesOrSheets": "16 lembar template",
+      "version": "Berbagi Terbuka 2026",
+      "summary": "Kumpulan format kerja siap pakai untuk rekapitulasi capaian program bulanan, jadwal jaga piket, dan instrumen audit mutu internal.",
+      "highlights": [
+        "Berbagi gratis untuk sesama tenaga kesehatan dan fasilitas layanan primer",
+        "Format rekapitulasi agregat program gizi, KIA, imunisasi, dan PTM",
+        "Template jadwal jaga dan instrumen pemantauan PPI / keselamatan fasilitas"
+      ],
+      "coverImageUrl": "/src/assets/images/template_kerja_puskesmas_1796567050195.jpg",
+      "hasAttachedFile": true,
+      "attachedFileName": "Template-Kerja-PKP-Klaster-2026.pdf",
+      "storedFileName": "seed-template-kerja-pkp.pdf",
+      "downloadCount": 114,
+      "isActive": true,
+      "createdAt": "2026-11-24T10:00:00.000Z"
+    },
+    {
+      "id": "doc-artikel-mutu",
+      "title": "Artikel Kajian: Tata Kelola Publikasi Kesehatan & Perlindungan Privasi Pasien",
+      "category": "Artikel Ilmiah & Kajian",
+      "accessType": "Gratis",
+      "priceIdr": 0,
+      "fileFormat": "PDF",
+      "fileSizeLabel": "620 KB",
+      "pagesOrSheets": "18 halaman",
+      "version": "Seri Kajian Mutu 01",
+      "summary": "Artikel kajian terstruktur tentang pemisahan data rekam medis dari informasi publikasi kesehatan masyarakat di Puskesmas.",
+      "highlights": [
+        "Standar anonimisasi dokumentasi foto Posyandu dan kegiatan luar gedung",
+        "Contoh SOP pemeriksaan materi sebelum diunggah ke portal publik",
+        "Referensi tata kelola keterbukaan informasi publik fasilitas kesehatan"
+      ],
+      "coverImageUrl": "/src/assets/images/dokumen_ptp_puskesmas_1796567050479.jpg",
+      "hasAttachedFile": true,
+      "attachedFileName": "Artikel-Tata-Kelola-Privasi-Puskesmas.pdf",
+      "storedFileName": "seed-artikel-privasi-mutu.pdf",
+      "downloadCount": 67,
+      "isActive": true,
+      "createdAt": "2026-11-25T11:00:00.000Z"
+    }
+  ],
+  "documentOrders": []
+}
