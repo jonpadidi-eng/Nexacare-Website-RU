@@ -264,7 +264,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
             className="hidden sm:inline-flex items-center justify-center px-3 py-2 text-xs font-semibold text-white rounded-lg transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 min-h-[38px] focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ backgroundColor: config.accentColor || '#0B1F33' }}
           >
-            Portal Petugas
+            Admin
           </button>
 
           {/* Brand NEXACARE di Kanan Atas: Ringkas, Klik untuk Melihat Nomor Kontak Pemesanan Produk */}
@@ -417,7 +417,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
               className="w-full py-3 px-4 text-sm font-semibold text-white rounded-lg min-h-[44px]"
               style={{ backgroundColor: config.accentColor || '#0B1F33' }}
             >
-              Portal Petugas Admin
+              Admin
             </button>
           </div>
         </div>

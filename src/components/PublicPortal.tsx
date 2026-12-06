@@ -2000,7 +2000,7 @@ export const PublicPortal: React.FC<PublicPortalProps> = ({
               onClick={onNavigateAdmin}
               className="text-slate-700 hover:text-slate-950 underline underline-offset-4"
             >
-              Portal Petugas
+              Admin
             </button>
           </div>
         </div>

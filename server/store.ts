@@ -16,9 +16,14 @@ import type {
   PaymentAccountsConfig,
   PublicInquiry,
   PublicPortalPayload,
+  ServerApiKeyItem,
   ServiceSchedule,
   SiteConfig,
   SiteNotification,
+  SyncComplianceState,
+  SyncCycleLevel,
+  SyncStatusPayload,
+  SyncStatusWarning,
 } from '../src/types/puskesmas.ts';
 
 export const MAX_ADMIN_ACCOUNTS = 3;
@@ -67,6 +72,7 @@ export interface DatabaseSchema {
   logs: ActivityLogEntry[];
   adminAuth: StoredAdminAuth | null;
   admins: StoredAdminAccount[];
+  syncCompliance: SyncComplianceState;
 }
 
 export const DATA_DIR = path.resolve(process.cwd(), 'data');
@@ -560,6 +566,9 @@ function createInitialData(): DatabaseSchema {
     ],
     adminAuth: null,
     admins: [],
+    syncCompliance: {
+      cycleDays: 180,
+    },
   };
 }
 
@@ -829,6 +838,13 @@ export function getDb(): DatabaseSchema {
       parsed.admins = [];
       needsSave = true;
     }
+    if (!parsed.syncCompliance || typeof parsed.syncCompliance.cycleDays !== 'number') {
+      parsed.syncCompliance = {
+        ...(parsed.syncCompliance || {}),
+        cycleDays: 180,
+      };
+      needsSave = true;
+    }
     if (
       parsed.adminAuth &&
       !parsed.admins.some((a) => a.username === parsed.adminAuth?.username)
@@ -1025,6 +1041,193 @@ export function toAdminAccountsSummary(db: DatabaseSchema): AdminAccountSummary[
   return list;
 }
 
+export function addSixMonthsIso(fromDate: Date): string {
+  const next = new Date(fromDate.getTime());
+  const originalDay = next.getUTCDate();
+  next.setUTCMonth(next.getUTCMonth() + 6);
+  if (next.getUTCDate() !== originalDay) {
+    next.setUTCDate(0);
+  }
+  return next.toISOString();
+}
+
+function hashFingerprintPrefix(raw: string | undefined): string | null {
+  const trimmed = typeof raw === 'string' ? raw.trim() : '';
+  if (!trimmed) return null;
+  return crypto.createHash('sha256').update(trimmed).digest('hex').slice(0, 10).toUpperCase();
+}
+
+export function getServerApiKeyStatusList(): ServerApiKeyItem[] {
+  const definitions = [
+    {
+      envName: 'GEMINI_API_KEY',
+      label: 'API Key Layanan AI Server',
+      description: 'Disimpan terenkripsi di environment/Secrets server (tidak pernah dikirim ke browser).',
+      value: process.env.GEMINI_API_KEY,
+    },
+    {
+      envName: 'VITE_GOOGLE_MAPS_API_KEY',
+      label: 'API Key Google Maps Lokasi Puskesmas',
+      description: 'Digunakan untuk peta koordinat fasilitas & panduan arah pasien Puskesmas Ranteuma.',
+      value: process.env.VITE_GOOGLE_MAPS_API_KEY,
+    },
+    {
+      envName: 'ADMIN_PASSCODE',
+      label: 'Kunci Akses Admin Lingkungan Server',
+      description: 'Opsional bila menggunakan kredensial admin utama berbasis Secrets server.',
+      value: process.env.ADMIN_PASSCODE,
+    },
+  ];
+
+  return definitions.map((item) => {
+    const prefix = hashFingerprintPrefix(item.value);
+    return {
+      envName: item.envName,
+      label: item.label,
+      description: item.description,
+      configured: Boolean(prefix),
+      fingerprintPrefix: prefix,
+    };
+  });
+}
+
+export function computeCombinedServerKeysFingerprint(): string | null {
+  const keys = getServerApiKeyStatusList()
+    .map((k) => `${k.envName}:${k.fingerprintPrefix || 'EMPTY'}`)
+    .join('|');
+  return hashFingerprintPrefix(keys);
+}
+
+export function computeSyncStatusPayload(db: DatabaseSchema): SyncStatusPayload {
+  const sync = db.syncCompliance || { cycleDays: 180 };
+  const serverKeys = getServerApiKeyStatusList();
+  const currentCombinedFingerprint = computeCombinedServerKeysFingerprint();
+  const nowMs = Date.now();
+  const warnings: SyncStatusWarning[] = [];
+
+  const allRecommendedKeysConfigured = serverKeys
+    .filter((k) => k.envName !== 'ADMIN_PASSCODE')
+    .every((k) => k.configured);
+
+  let apiKeyStatus: SyncCycleLevel = 'belum_sinkron';
+  let apiKeyDaysRemaining: number | null = null;
+  const apiKeyFingerprintChanged =
+    Boolean(sync.apiKeyLastSyncedAt) &&
+    Boolean(sync.apiKeyFingerprintPrefix) &&
+    sync.apiKeyFingerprintPrefix !== currentCombinedFingerprint;
+
+  if (!sync.apiKeyLastSyncedAt || !sync.apiKeyNextDueAt) {
+    apiKeyStatus = 'belum_sinkron';
+    warnings.push({
+      id: 'warn-apikey-unverified',
+      severity: 'critical',
+      title: 'Verifikasi Sinkronisasi API Key 6 Bulan Belum Dilakukan',
+      message:
+        'Petugas wajib memeriksa kesiapan API Key pada Secrets server dan menekan konfirmasi sinkronisasi 6 bulan.',
+    });
+  } else {
+    const dueMs = new Date(sync.apiKeyNextDueAt).getTime();
+    const diffMs = dueMs - nowMs;
+    apiKeyDaysRemaining = Math.ceil(diffMs / 86400000);
+    if (!Number.isFinite(dueMs) || diffMs <= 0) {
+      apiKeyStatus = 'lewat_batas';
+      warnings.push({
+        id: 'warn-apikey-overdue',
+        severity: 'critical',
+        title: 'Siklus 6 Bulan API Key Sudah Jatuh Tempo',
+        message:
+          'Batas verifikasi & rotasi berkala 6 bulan API Key server telah terlewati. Segera perbarui/verifikasi API Key di Secrets server lalu sinkronkan ulang.',
+      });
+    } else if (apiKeyDaysRemaining <= 14) {
+      apiKeyStatus = 'mendekati_jatuh_tempo';
+      warnings.push({
+        id: 'warn-apikey-due-soon',
+        severity: 'warning',
+        title: `Sinkronisasi API Key Berakhir dalam ${apiKeyDaysRemaining} Hari`,
+        message:
+          'Jadwal verifikasi dan rotasi API Key 6 bulan akan segera berakhir. Lakukan pengecekan ulang sebelum jatuh tempo.',
+      });
+    } else {
+      apiKeyStatus = 'aman';
+    }
+  }
+
+  if (apiKeyFingerprintChanged) {
+    warnings.push({
+      id: 'warn-apikey-changed',
+      severity: 'warning',
+      title: 'Perubahan Konfigurasi API Key Server Terdeteksi',
+      message:
+        'Terdeteksi pembaruan variabel API Key pada environment server. Lakukan konfirmasi sinkronisasi untuk mencatat siklus 6 bulan baru.',
+    });
+  }
+
+  let sheetsStatus: SyncCycleLevel = 'belum_backup';
+  let sheetsDaysRemaining: number | null = null;
+
+  if (!sync.sheetsLastBackupAt || !sync.sheetsNextDueAt) {
+    sheetsStatus = 'belum_backup';
+    warnings.push({
+      id: 'warn-sheets-unbacked',
+      severity: 'critical',
+      title: 'Backup Google Sheets 6 Bulan Belum Pernah Dilakukan',
+      message:
+        'Hubungkan akun Google Anda dan lakukan backup jadwal, dokumen, berita, edukasi, pimpinan, serta Kotak Saran ke Google Sheets sekarang.',
+    });
+  } else {
+    const dueMs = new Date(sync.sheetsNextDueAt).getTime();
+    const diffMs = dueMs - nowMs;
+    sheetsDaysRemaining = Math.ceil(diffMs / 86400000);
+    if (!Number.isFinite(dueMs) || diffMs <= 0) {
+      sheetsStatus = 'lewat_batas';
+      warnings.push({
+        id: 'warn-sheets-overdue',
+        severity: 'critical',
+        title: 'Jadwal Backup Google Sheets 6 Bulan Sudah Lewat Batas',
+        message:
+          'Data portal Puskesmas belum di-backup kembali ke Google Sheets melewati batas 6 bulan. Segera jalankan backup terbaru.',
+      });
+    } else if (sheetsDaysRemaining <= 14) {
+      sheetsStatus = 'mendekati_jatuh_tempo';
+      warnings.push({
+        id: 'warn-sheets-due-soon',
+        severity: 'warning',
+        title: `Jadwal Backup Google Sheets Berakhir dalam ${sheetsDaysRemaining} Hari`,
+        message:
+          'Mendekati batas siklus 6 bulan. Pastikan cadangan data portal terbaru tersimpan di Google Sheets pengguna.',
+      });
+    } else {
+      sheetsStatus = 'aman';
+    }
+  }
+
+  const needsUrgentAction =
+    apiKeyStatus !== 'aman' || sheetsStatus !== 'aman' || apiKeyFingerprintChanged;
+
+  return {
+    cycleDays: sync.cycleDays || 180,
+    serverKeys,
+    allRecommendedKeysConfigured,
+    apiKeyStatus,
+    apiKeyLastSyncedAt: sync.apiKeyLastSyncedAt || null,
+    apiKeyNextDueAt: sync.apiKeyNextDueAt || null,
+    apiKeySyncedBy: sync.apiKeySyncedBy || null,
+    apiKeyDaysRemaining,
+    apiKeyFingerprintChanged,
+    sheetsStatus,
+    sheetsLastBackupAt: sync.sheetsLastBackupAt || null,
+    sheetsNextDueAt: sync.sheetsNextDueAt || null,
+    sheetsBackedUpBy: sync.sheetsBackedUpBy || null,
+    sheetsDaysRemaining,
+    sheetsSpreadsheetId: sync.sheetsSpreadsheetId || null,
+    sheetsSpreadsheetTitle: sync.sheetsSpreadsheetTitle || null,
+    sheetsSpreadsheetUrl: sync.sheetsSpreadsheetUrl || null,
+    sheetsGoogleAccountEmail: sync.sheetsGoogleAccountEmail || null,
+    needsUrgentAction,
+    warnings,
+  };
+}
+
 export function toAdminPayload(db: DatabaseSchema): AdminDashboardPayload {
   const pub = toPublicPayload(db);
   return {
@@ -1036,5 +1239,6 @@ export function toAdminPayload(db: DatabaseSchema): AdminDashboardPayload {
     adminNotifications: db.adminNotifications.slice(0, 25),
     adminAccounts: toAdminAccountsSummary(db),
     maxAdmins: MAX_ADMIN_ACCOUNTS,
+    syncStatus: computeSyncStatusPayload(db),
   };
 }

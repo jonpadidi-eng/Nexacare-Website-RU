@@ -276,7 +276,8 @@ export type NotificationCategory =
   | 'Dokumen & Template'
   | 'Penjualan Dokumen'
   | 'Kotak Saran'
-  | 'Akun Admin';
+  | 'Akun Admin'
+  | 'Sinkronisasi & Backup';
 
 export interface SiteNotification {
   id: string;
@@ -318,6 +319,67 @@ export interface AdminAccountSummary {
   isEnvPrimary?: boolean;
 }
 
+export type SyncCycleLevel =
+  | 'aman'
+  | 'mendekati_jatuh_tempo'
+  | 'lewat_batas'
+  | 'belum_sinkron'
+  | 'belum_backup';
+
+export interface ServerApiKeyItem {
+  envName: string;
+  label: string;
+  description: string;
+  configured: boolean;
+  fingerprintPrefix: string | null;
+}
+
+export interface SyncComplianceState {
+  cycleDays: number;
+  apiKeyLastSyncedAt?: string;
+  apiKeyNextDueAt?: string;
+  apiKeySyncedBy?: string;
+  apiKeyFingerprintPrefix?: string | null;
+  sheetsLastBackupAt?: string;
+  sheetsNextDueAt?: string;
+  sheetsBackedUpBy?: string;
+  sheetsSpreadsheetId?: string;
+  sheetsSpreadsheetTitle?: string;
+  sheetsSpreadsheetUrl?: string;
+  sheetsGoogleAccountEmail?: string;
+  lastReminderNotifiedDate?: string;
+}
+
+export interface SyncStatusWarning {
+  id: string;
+  severity: 'critical' | 'warning';
+  title: string;
+  message: string;
+}
+
+export interface SyncStatusPayload {
+  cycleDays: number;
+  serverKeys: ServerApiKeyItem[];
+  allRecommendedKeysConfigured: boolean;
+  apiKeyStatus: SyncCycleLevel;
+  apiKeyLastSyncedAt: string | null;
+  apiKeyNextDueAt: string | null;
+  apiKeySyncedBy: string | null;
+  apiKeyDaysRemaining: number | null;
+  apiKeyFingerprintChanged: boolean;
+  sheetsStatus: SyncCycleLevel;
+  sheetsLastBackupAt: string | null;
+  sheetsNextDueAt: string | null;
+  sheetsBackedUpBy: string | null;
+  sheetsDaysRemaining: number | null;
+  sheetsSpreadsheetId: string | null;
+  sheetsSpreadsheetTitle: string | null;
+  sheetsSpreadsheetUrl: string | null;
+  sheetsGoogleAccountEmail: string | null;
+  needsUrgentAction: boolean;
+  warnings: SyncStatusWarning[];
+}
+
 export interface AdminDashboardPayload extends PublicPortalPayload {
   inquiries: PublicInquiry[];
   documentOrders: DocumentOrder[];
@@ -325,6 +387,7 @@ export interface AdminDashboardPayload extends PublicPortalPayload {
   adminNotifications: SiteNotification[];
   adminAccounts: AdminAccountSummary[];
   maxAdmins: number;
+  syncStatus?: SyncStatusPayload;
 }
 
 export interface AdminAuthStatus {

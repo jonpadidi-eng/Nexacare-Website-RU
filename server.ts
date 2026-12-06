@@ -32,7 +32,10 @@ import {
   registerPublicSseClient,
 } from './server/events.ts';
 import {
+  addSixMonthsIso,
   appendActivityLog,
+  computeCombinedServerKeysFingerprint,
+  computeSyncStatusPayload,
   createNotificationRecord,
   DOCUMENTS_DIR,
   EXCLUSIVE_DISTRICT,
@@ -549,7 +552,31 @@ async function startServer(): Promise<void> {
   // PROTECTED ADMIN MANAGEMENT ROUTES
   // ---------------------------------------------------------------------------
   app.get('/api/admin/dashboard', requireAdmin, (_req, res) => {
-    const db = getDb();
+    let db = getDb();
+    const syncStatus = computeSyncStatusPayload(db);
+    if (syncStatus.needsUrgentAction) {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      if (db.syncCompliance?.lastReminderNotifiedDate !== todayKey) {
+        const primaryWarning = syncStatus.warnings[0];
+        const reminderNotif = createNotificationRecord({
+          kind: 'update',
+          category: 'Sinkronisasi & Backup',
+          title: primaryWarning?.title || 'Pengingat Wajib Siklus 6 Bulan Sinkronisasi & Backup',
+          message:
+            primaryWarning?.message ||
+            'Segera lakukan verifikasi API Key server dan backup data portal ke Google Sheets dalam siklus 6 bulan.',
+          targetSection: 'sinkronisasi',
+        });
+        db = saveDb((mutableDb) => {
+          mutableDb.syncCompliance = {
+            ...(mutableDb.syncCompliance || { cycleDays: 180 }),
+            lastReminderNotifiedDate: todayKey,
+          };
+          pushAdminOnlyNotification(mutableDb, reminderNotif);
+        });
+        broadcastAdminNotification(reminderNotif);
+      }
+    }
     res.json(toAdminPayload(db));
   });
 
@@ -2919,6 +2946,154 @@ async function startServer(): Promise<void> {
     });
 
     res.json({ documentOrders: toAdminPayload(updatedDb).documentOrders });
+  });
+
+  // ---------------------------------------------------------------------------
+  // 6-MONTH API KEY SYNC & GOOGLE SHEETS BACKUP COMPLIANCE ROUTES
+  // ---------------------------------------------------------------------------
+  app.get('/api/admin/sync/status', requireAdmin, (_req, res) => {
+    const db = getDb();
+    res.json({ syncStatus: computeSyncStatusPayload(db) });
+  });
+
+  app.post('/api/admin/sync/api-key', requireAdmin, (req: AuthenticatedRequest, res) => {
+    const actor = req.adminUser || 'admin';
+    const acknowledgeRotation = req.body?.acknowledgeRotation === true;
+    const operatorNote = sanitizeText(req.body?.operatorNote, 200);
+
+    if (!acknowledgeRotation) {
+      res.status(400).json({
+        error:
+          'Harap centang konfirmasi pemeriksaan & kesiapan API Key pada Secrets server sebelum menyinkronkan siklus 6 bulan.',
+      });
+      return;
+    }
+
+    const now = new Date();
+    const nowIso = now.toISOString();
+    const nextDueIso = addSixMonthsIso(now);
+    const combinedFingerprint = computeCombinedServerKeysFingerprint();
+
+    const notif = createNotificationRecord({
+      kind: 'update',
+      category: 'Sinkronisasi & Backup',
+      title: 'Sinkronisasi API Key Siklus 6 Bulan Tercatat',
+      message: `Petugas (${actor}) mengonfirmasi kesiapan API Key server. Jadwal peninjauan berikutnya berlaku hingga ${nextDueIso.slice(0, 10)}.`,
+      targetSection: 'sinkronisasi',
+    });
+
+    const updatedDb = saveDb((mutableDb) => {
+      mutableDb.syncCompliance = {
+        ...(mutableDb.syncCompliance || { cycleDays: 180 }),
+        cycleDays: 180,
+        apiKeyLastSyncedAt: nowIso,
+        apiKeyNextDueAt: nextDueIso,
+        apiKeySyncedBy: actor,
+        apiKeyFingerprintPrefix: combinedFingerprint,
+        lastReminderNotifiedDate: nowIso.slice(0, 10),
+      };
+      pushAdminOnlyNotification(mutableDb, notif);
+      appendActivityLog(
+        mutableDb,
+        actor,
+        'SINKRONISASI_API_KEY_6_BULAN',
+        'Secrets Server Puskesmas',
+        operatorNote
+          ? `Verifikasi siklus 6 bulan selesai (${operatorNote}). Jatuh tempo berikutnya: ${nextDueIso.slice(0, 10)}.`
+          : `Verifikasi kesiapan API Key server selesai. Jatuh tempo berikutnya: ${nextDueIso.slice(0, 10)}.`
+      );
+    });
+
+    broadcastAdminNotification(notif);
+
+    const adminPayload = toAdminPayload(updatedDb);
+    res.json({
+      syncStatus: adminPayload.syncStatus,
+      adminNotifications: adminPayload.adminNotifications,
+      logs: adminPayload.logs,
+    });
+  });
+
+  app.post('/api/admin/sync/sheets-backup', requireAdmin, (req: AuthenticatedRequest, res) => {
+    const actor = req.adminUser || 'admin';
+    const spreadsheetId = sanitizeText(req.body?.spreadsheetId, 120);
+    const spreadsheetTitle = sanitizeText(req.body?.spreadsheetTitle, 160);
+    const rawUrl = typeof req.body?.spreadsheetUrl === 'string' ? req.body.spreadsheetUrl.trim() : '';
+    const googleEmail = sanitizeText(req.body?.googleEmail, 120);
+    const totalRows = Number(req.body?.totalRows) || 0;
+    const totalSheets = Number(req.body?.totalSheets) || 0;
+
+    if (!/^[a-zA-Z0-9_-]{10,120}$/.test(spreadsheetId)) {
+      res.status(400).json({ error: 'ID Spreadsheet Google Sheets tidak valid.' });
+      return;
+    }
+    if (!spreadsheetTitle) {
+      res.status(400).json({ error: 'Judul Spreadsheet Google Sheets wajib disertakan.' });
+      return;
+    }
+
+    let validSpreadsheetUrl = '';
+    try {
+      const parsed = new URL(rawUrl);
+      if (
+        parsed.protocol === 'https:' &&
+        parsed.hostname === 'docs.google.com' &&
+        parsed.pathname.startsWith('/spreadsheets/')
+      ) {
+        validSpreadsheetUrl = parsed.toString();
+      }
+    } catch {
+      validSpreadsheetUrl = '';
+    }
+
+    if (!validSpreadsheetUrl) {
+      res.status(400).json({ error: 'Tautan Google Sheets resmi tidak valid.' });
+      return;
+    }
+
+    const now = new Date();
+    const nowIso = now.toISOString();
+    const nextDueIso = addSixMonthsIso(now);
+
+    const notif = createNotificationRecord({
+      kind: 'create',
+      category: 'Sinkronisasi & Backup',
+      title: 'Backup Google Sheets 6 Bulan Berhasil',
+      message: `Data portal UPTD Puskesmas Ranteuma berhasil dicadangkan ke "${spreadsheetTitle}" (${totalSheets} tab, ${totalRows} baris).`,
+      targetSection: 'sinkronisasi',
+    });
+
+    const updatedDb = saveDb((mutableDb) => {
+      mutableDb.syncCompliance = {
+        ...(mutableDb.syncCompliance || { cycleDays: 180 }),
+        cycleDays: 180,
+        sheetsLastBackupAt: nowIso,
+        sheetsNextDueAt: nextDueIso,
+        sheetsBackedUpBy: actor,
+        sheetsSpreadsheetId: spreadsheetId,
+        sheetsSpreadsheetTitle: spreadsheetTitle,
+        sheetsSpreadsheetUrl: validSpreadsheetUrl,
+        sheetsGoogleAccountEmail: googleEmail || undefined,
+        lastReminderNotifiedDate: nowIso.slice(0, 10),
+      };
+      pushAdminOnlyNotification(mutableDb, notif);
+      appendActivityLog(
+        mutableDb,
+        actor,
+        'BACKUP_GOOGLE_SHEETS_6_BULAN',
+        spreadsheetTitle,
+        `Backup ke Google Sheets (${totalSheets} sheet, ${totalRows} baris) oleh ${googleEmail || actor}. Jatuh tempo berikutnya: ${nextDueIso.slice(0, 10)}.`
+      );
+    });
+
+    broadcastAdminNotification(notif);
+
+    const adminPayload = toAdminPayload(updatedDb);
+    res.json({
+      syncStatus: adminPayload.syncStatus,
+      adminNotifications: adminPayload.adminNotifications,
+      logs: adminPayload.logs,
+    });
   });
 
   // ---------------------------------------------------------------------------

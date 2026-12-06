@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
+  AlertTriangle,
   ArrowLeft,
   BookOpen,
   CalendarClock,
@@ -14,6 +15,7 @@ import {
   Newspaper,
   Palette,
   Plus,
+  RefreshCw,
   ShieldAlert,
   ShieldCheck,
   Trash2,
@@ -28,6 +30,7 @@ import { AdminDocumentsTab } from './AdminDocumentsTab';
 import { AdminKotakSaranTab } from './AdminKotakSaranTab';
 import { AdminLeadershipTab } from './AdminLeadershipTab';
 import { AdminLocationTab } from './AdminLocationTab';
+import { AdminSyncBackupTab } from './AdminSyncBackupTab';
 import { BrandMark, DEFAULT_BRAND_LOGO_URL, SafeImage } from './BrandMark';
 import { GoogleMapsPinLogo } from './GoogleMapsPinLogo';
 import { NotificationBell, NotificationToastStack } from './NotificationCenter';
@@ -59,6 +62,7 @@ type AdminTab =
   | 'lokasi'
   | 'tampilan'
   | 'aspirasi'
+  | 'sinkronisasi'
   | 'akun'
   | 'log';
 
@@ -105,6 +109,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [unreadAdminIds, setUnreadAdminIds] = useState<Set<string>>(new Set());
   const seenAdminToastRef = useRef<Set<string>>(new Set());
   const adminToastTimersRef = useRef<Map<string, number>>(new Map());
+  const urgentSyncToastShownRef = useRef(false);
 
   // News form state
   const newsFormRef = useRef<HTMLFormElement | null>(null);
@@ -210,12 +215,35 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       }
       const data = (await res.json()) as AdminDashboardPayload;
       setDashboard(data);
+
+      if (data.syncStatus?.needsUrgentAction && !urgentSyncToastShownRef.current) {
+        urgentSyncToastShownRef.current = true;
+        const firstWarning = data.syncStatus.warnings[0];
+        pushAdminToast({
+          id: `sync-reminder-${new Date().toISOString().slice(0, 10)}`,
+          timestamp: new Date().toISOString(),
+          kind: 'update',
+          category: 'Sinkronisasi & Backup',
+          title:
+            firstWarning?.title || 'Peringatan Siklus 6 Bulan Sinkronisasi & Backup',
+          message:
+            firstWarning?.message ||
+            'Periksa API Key Secrets server dan lakukan backup ke Google Sheets.',
+          targetSection: 'sinkronisasi',
+        });
+      }
     } catch {
       setDashError('Gagal memuat data dashboard petugas.');
     } finally {
       setDashLoading(false);
     }
-  }, []);
+  }, [pushAdminToast]);
+
+  useEffect(() => {
+    if (!token) {
+      urgentSyncToastShownRef.current = false;
+    }
+  }, [token]);
 
   useEffect(() => {
     if (!token) return;
@@ -814,7 +842,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   if (authLoading) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-        <div className="text-sm text-slate-600">Memeriksa akses portal petugas...</div>
+        <div className="text-sm text-slate-600">Memeriksa akses Admin...</div>
       </div>
     );
   }
@@ -847,7 +875,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 />
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800">
                   <Lock className="w-3.5 h-3.5" />
-                  <span>Portal Petugas</span>
+                  <span>Admin</span>
                 </span>
               </div>
               <div className="p-3 rounded-lg border border-teal-200 bg-teal-50/70 text-xs text-teal-950 flex items-start gap-2">
@@ -1131,6 +1159,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     { id: 'lokasi', label: 'Lokasi & Google Maps', icon: <MapPin className="w-4 h-4" /> },
     { id: 'tampilan', label: 'Kustomisasi & Logo', icon: <Palette className="w-4 h-4" /> },
     { id: 'aspirasi', label: 'Kotak Saran', icon: <MessageSquare className="w-4 h-4" /> },
+    {
+      id: 'sinkronisasi',
+      label: 'Sinkronisasi & Backup',
+      icon: <RefreshCw className="w-4 h-4" />,
+    },
     { id: 'akun', label: 'Akun Admin (3)', icon: <UserCog className="w-4 h-4" /> },
     { id: 'log', label: 'Log Aktivitas', icon: <Activity className="w-4 h-4" /> },
   ];
@@ -1153,7 +1186,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               Puskesmas Ranteuma
             </p>
             <p className="text-[10px] font-semibold text-teal-700 truncate">
-              Portal Petugas Eksklusif
+              Admin Eksklusif
             </p>
           </div>
         </div>
@@ -1161,19 +1194,29 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <nav className="flex-1 p-3 space-y-1" aria-label="Menu Admin">
           {navItems.map((item) => {
             const active = activeTab === item.id;
+            const showSyncBadge =
+              item.id === 'sinkronisasi' && Boolean(dashboard?.syncStatus?.needsUrgentAction);
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors text-left ${
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors text-left ${
                   active
                     ? 'bg-slate-900 text-white'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
-                {item.icon}
-                <span className="truncate">{item.label}</span>
+                <span className="flex items-center gap-3 min-w-0">
+                  {item.icon}
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {showSyncBadge && (
+                  <span
+                    title="Memerlukan tindakan sinkronisasi/backup 6 bulan"
+                    className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0 ring-2 ring-rose-200"
+                  />
+                )}
               </button>
             );
           })}
@@ -1200,7 +1243,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         {/* Top Bar */}
         <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="text-xs text-slate-400 hidden sm:inline">Portal Petugas</span>
+            <span className="text-xs text-slate-400 hidden sm:inline">Admin</span>
             <span className="text-xs text-slate-300 hidden sm:inline">/</span>
             <h1 className="text-sm sm:text-base font-display font-bold text-slate-900 truncate">
               {activeLabel}
@@ -1229,6 +1272,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   item.targetSection === '#dokumen'
                 ) {
                   setActiveTab('dokumen');
+                } else if (
+                  item.category === 'Sinkronisasi & Backup' ||
+                  item.targetSection === 'sinkronisasi'
+                ) {
+                  setActiveTab('sinkronisasi');
                 } else if (item.category === 'Akun Admin' || item.targetSection === 'akun') {
                   setActiveTab('akun');
                 } else if (item.category === 'Jajaran Pimpinan') {
@@ -1268,6 +1316,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-2 overflow-x-auto flex items-center gap-1.5">
           {navItems.map((item) => {
             const active = activeTab === item.id;
+            const showSyncBadge =
+              item.id === 'sinkronisasi' && Boolean(dashboard?.syncStatus?.needsUrgentAction);
             return (
               <button
                 key={item.id}
@@ -1279,6 +1329,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               >
                 {item.icon}
                 <span>{item.label}</span>
+                {showSyncBadge && (
+                  <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
+                )}
               </button>
             );
           })}
@@ -1295,6 +1348,33 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           {dashError && (
             <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900 mb-4">
               {dashError}
+            </div>
+          )}
+
+          {dashboard?.syncStatus?.needsUrgentAction && activeTab !== 'sinkronisasi' && (
+            <div
+              role="alert"
+              className="rounded-xl border border-rose-300 bg-rose-50 p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <p className="text-xs sm:text-sm font-bold text-rose-950">
+                    Peringatan Wajib Siklus 6 Bulan: Sinkronisasi API Key &amp; Backup Google Sheets
+                  </p>
+                  <p className="text-xs text-rose-900 leading-relaxed">
+                    {dashboard.syncStatus.warnings[0]?.message ||
+                      'Dalam kurun 6 bulan, petugas wajib memverifikasi API Key Secrets server dan mencadangkan data portal ke Google Sheets.'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('sinkronisasi')}
+                className="px-4 py-2 text-xs font-bold rounded-lg bg-rose-700 text-white hover:bg-rose-800 whitespace-nowrap shrink-0 min-h-[38px]"
+              >
+                Buka Sinkronisasi &amp; Backup
+              </button>
             </div>
           )}
 
@@ -1388,6 +1468,62 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     {hasCoords ? 'Ubah Titik Koordinat' : 'Atur Lokasi Maps'}
                   </button>
                 </div>
+
+                {/* 6-Month API Key & Google Sheets Backup Compliance Card */}
+                {dashboard.syncStatus && (
+                  <div
+                    className={`rounded-xl border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                      dashboard.syncStatus.needsUrgentAction
+                        ? 'border-amber-300 bg-amber-50/70'
+                        : 'border-emerald-200 bg-emerald-50/70'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                        <RefreshCw
+                          className={`w-5 h-5 ${
+                            dashboard.syncStatus.needsUrgentAction
+                              ? 'text-amber-700'
+                              : 'text-emerald-700'
+                          }`}
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <h2 className="text-sm sm:text-base font-display font-bold text-slate-900">
+                          {dashboard.syncStatus.needsUrgentAction
+                            ? 'Siklus 6 Bulan API Key & Backup Google Sheets Perlu Tindakan'
+                            : 'Kepatuhan 6 Bulan API Key & Backup Google Sheets Aktif'}
+                        </h2>
+                        <p className="text-xs text-slate-700 leading-relaxed">
+                          API Key Server:{' '}
+                          <strong>
+                            {dashboard.syncStatus.apiKeyStatus === 'aman'
+                              ? `Aman (${dashboard.syncStatus.apiKeyDaysRemaining ?? 0} hari tersisa)`
+                              : dashboard.syncStatus.apiKeyStatus === 'mendekati_jatuh_tempo'
+                              ? `Mendekati batas (${dashboard.syncStatus.apiKeyDaysRemaining ?? 0} hari)`
+                              : 'Perlu verifikasi & sinkronisasi'}
+                          </strong>
+                          {' • '}
+                          Google Sheets:{' '}
+                          <strong>
+                            {dashboard.syncStatus.sheetsStatus === 'aman'
+                              ? `Tercadangkan (${dashboard.syncStatus.sheetsDaysRemaining ?? 0} hari tersisa)`
+                              : dashboard.syncStatus.sheetsStatus === 'mendekati_jatuh_tempo'
+                              ? `Mendekati batas (${dashboard.syncStatus.sheetsDaysRemaining ?? 0} hari)`
+                              : 'Perlu backup sekarang'}
+                          </strong>
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('sinkronisasi')}
+                      className="px-4 py-2.5 text-xs font-bold rounded-lg bg-slate-900 text-white hover:bg-slate-800 whitespace-nowrap shrink-0 min-h-[40px]"
+                    >
+                      Kelola Sinkronisasi &amp; Backup
+                    </button>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
@@ -2260,6 +2396,29 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             />
           )}
 
+          {dashboard && activeTab === 'sinkronisasi' && (
+            <AdminSyncBackupTab
+              dashboard={dashboard}
+              token={token}
+              currentUsername={authStatus?.username || 'admin'}
+              onSyncUpdated={({ syncStatus, adminNotifications, logs }) => {
+                setDashboard((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        syncStatus,
+                        adminNotifications: adminNotifications || prev.adminNotifications,
+                        logs: logs || prev.logs,
+                      }
+                    : prev
+                );
+              }}
+              onRefreshDashboard={() => {
+                void loadDashboard(token);
+              }}
+            />
+          )}
+
           {dashboard && activeTab === 'akun' && (
             <AdminAccountsTab
               accounts={dashboard.adminAccounts || []}
@@ -2334,6 +2493,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             item.targetSection === '#dokumen'
           ) {
             setActiveTab('dokumen');
+          } else if (
+            item.category === 'Sinkronisasi & Backup' ||
+            item.targetSection === 'sinkronisasi'
+          ) {
+            setActiveTab('sinkronisasi');
           } else if (item.category === 'Akun Admin' || item.targetSection === 'akun') {
             setActiveTab('akun');
           } else if (item.category === 'Jajaran Pimpinan') {

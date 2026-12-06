@@ -804,7 +804,7 @@ export const GoogleMapsVisitorGuide: React.FC<GoogleMapsVisitorGuideProps> = ({
           </h3>
           <p className="text-sm text-slate-600 leading-relaxed">
             Petugas Admin Puskesmas belum memasukkan titik koordinat GPS untuk {facilityName}. Setelah
-            koordinat dimasukkan melalui Portal Petugas → Lokasi &amp; Google Maps, pasien dapat
+            koordinat dimasukkan melalui Menu Admin → Lokasi &amp; Google Maps, pasien dapat
             langsung diarahkan ke halaman Google Maps sesuai titik koordinat tersebut.
           </p>
           <p className="text-xs text-slate-500 pt-1">Alamat terdaftar: {address}</p>
